@@ -1,6 +1,6 @@
 module Office365::Events
   def list_events_request(
-    mailbox : String,
+    mailbox : String?,
     calendar_group_id : String? = nil,
     calendar_id : String? = nil,
     period_start : Time = Time.local.at_beginning_of_day,
@@ -26,7 +26,7 @@ module Office365::Events
   end
 
   def create_event_request(
-    mailbox : String,
+    mailbox : String?,
     starts_at : Time,
     ends_at : Time?,
     calendar_group_id : String? = nil,
@@ -52,7 +52,7 @@ module Office365::Events
 
   def get_event_request(
     id : String,
-    mailbox : String,
+    mailbox : String?,
     calendar_group_id : String? = nil,
     calendar_id : String? = nil,
   )
@@ -73,7 +73,7 @@ module Office365::Events
 
   def update_event_request(
     event : Event,
-    mailbox : String,
+    mailbox : String?,
     calendar_group_id : String? = nil,
     calendar_id : String? = nil,
     notify_existing_attendees : Bool = true,
@@ -102,7 +102,7 @@ module Office365::Events
 
   def delete_event_request(
     id : String,
-    mailbox : String,
+    mailbox : String?,
     calendar_group_id : String? = nil,
     calendar_id : String? = nil,
   )
@@ -124,7 +124,7 @@ module Office365::Events
 
   def decline_event_request(
     id : String,
-    mailbox : String,
+    mailbox : String?,
     calendar_group_id : String? = nil,
     calendar_id : String? = nil,
     notify : Bool = true,
@@ -151,7 +151,7 @@ module Office365::Events
 
   def cancel_event_request(
     id : String,
-    mailbox : String,
+    mailbox : String?,
     calendar_group_id : String? = nil,
     calendar_id : String? = nil,
     comment : String? = nil,
@@ -178,7 +178,7 @@ module Office365::Events
 
   def accept_event_request(
     id : String,
-    mailbox : String,
+    mailbox : String?,
     calendar_group_id : String? = nil,
     calendar_id : String? = nil,
     notify : Bool = true,
@@ -204,7 +204,7 @@ module Office365::Events
   end
 
   private def calendar_event_path(
-    mailbox : String,
+    mailbox : String?,
     calendar_group_id : String? = nil,
     calendar_id : String? = nil,
   )
@@ -214,22 +214,24 @@ module Office365::Events
       calendar_id = nil
     end
 
+    user_base = mailbox ? "#{USERS_BASE}/#{mailbox}" : "/v1.0/me"
+
     case {calendar_group_id, calendar_id}
     when {Nil, Nil}
-      "#{USERS_BASE}/#{mailbox}/calendar/events"
+      "#{user_base}/calendar/events"
     when {Nil, String}
-      "#{USERS_BASE}/#{mailbox}/calendars/#{calendar_id}/events"
+      "#{user_base}/calendars/#{calendar_id}/events"
     when {"default", String}
-      "#{USERS_BASE}/#{mailbox}/calendargroup/calendars/#{calendar_id}/events"
+      "#{user_base}/calendargroup/calendars/#{calendar_id}/events"
     when {String, String}
-      "#{USERS_BASE}/#{mailbox}/calendargroups/#{calendar_group_id}/calendars/#{calendar_id}/events"
+      "#{user_base}/calendargroups/#{calendar_group_id}/calendars/#{calendar_id}/events"
     else
       raise "unknown endpoint"
     end
   end
 
   private def calendar_view_path(
-    mailbox : String,
+    mailbox : String?,
     calendar_group_id : String? = nil,
     calendar_id : String? = nil,
     period_start : Time = Time.local.at_beginning_of_day,
@@ -246,15 +248,17 @@ module Office365::Events
       calendar_id = nil
     end
 
+    user_base = mailbox ? "#{USERS_BASE}/#{mailbox}" : "/v1.0/me"
+
     endpoint = case {calendar_group_id, calendar_id}
                when {Nil, Nil}
-                 "#{USERS_BASE}/#{mailbox}/calendar/calendarView"
+                 "#{user_base}/calendar/calendarView"
                when {Nil, String}
-                 "#{USERS_BASE}/#{mailbox}/calendars/#{calendar_id}/calendarView"
+                 "#{user_base}/calendars/#{calendar_id}/calendarView"
                when {"default", String}
-                 "#{USERS_BASE}/#{mailbox}/calendargroup/calendars/#{calendar_id}/calendarView"
+                 "#{user_base}/calendargroup/calendars/#{calendar_id}/calendarView"
                when {String, String}
-                 "#{USERS_BASE}/#{mailbox}/calendargroups/#{calendar_group_id}/calendars/#{calendar_id}/calendarView"
+                 "#{user_base}/calendargroups/#{calendar_group_id}/calendars/#{calendar_id}/calendarView"
                else
                  raise "unknown endpoint"
                end
