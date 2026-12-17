@@ -165,8 +165,9 @@ module Office365::Calendars
 
   # default view_interval of 30mins, max number of mailboxes is 20 (batch for more)
   # https://docs.microsoft.com/en-us/graph/outlook-get-free-busy-schedule
-  def get_availability_request(mailbox : String, mailboxes : Array(String), starts_at : Time, ends_at : Time, view_interval : Int32 = 30)
-    endpoint = "#{USERS_BASE}/#{mailbox}/calendar/getSchedule"
+  # a nil mailbox makes the request as the signed-in user (`/me`)
+  def get_availability_request(mailbox : String?, mailboxes : Array(String), starts_at : Time, ends_at : Time, view_interval : Int32 = 30)
+    endpoint = mailbox ? "#{USERS_BASE}/#{mailbox}/calendar/getSchedule" : "/v1.0/me/calendar/getSchedule"
     data = GetAvailabilityQuery.new(mailboxes, starts_at, ends_at, view_interval)
 
     graph_http_request(request_method: "POST", path: endpoint, data: data.to_json)
