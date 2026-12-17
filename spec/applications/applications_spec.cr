@@ -36,7 +36,7 @@ describe Office365::Application do
     SpecHelper.mock_get_application_id_and_web
     client = Office365::Client.new(**SpecHelper.mock_credentials)
     app = client.get_application("my-app", "id,web")
-    app.web.should_not be_nil,
-      app.web.not_nil!.redirect_uris.try &.size.should eq(2)
+    app.web.should_not be_nil
+    app.web.not_nil!.redirect_uris.try &.size.should eq(2)
   end
 end
