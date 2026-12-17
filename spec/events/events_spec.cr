@@ -175,4 +175,65 @@ describe Office365::Events do
       client.accept_event(id: "1234", mailbox: "foo@bar.com").should eq(true)
     end
   end
+
+  describe "current user (/me) requests" do
+    it "uses /me when the mailbox is nil" do
+      client = Office365::Client.new("a_token")
+      period_start = Time.utc(2020, 1, 1, 0, 0)
+      period_end = Time.utc(2020, 6, 1, 0, 0)
+      event = SpecHelper.mock_event
+      event.id = "1234"
+
+      client.list_events_request(mailbox: nil, period_start: period_start, period_end: period_end).resource
+        .should start_with("/v1.0/me/calendar/calendarView?")
+      client.create_event_request(**SpecHelper.mock_event_data.merge({mailbox: nil})).path
+        .should eq("/v1.0/me/calendar/events")
+      client.get_event_request(id: "1234", mailbox: nil).path
+        .should eq("/v1.0/me/calendar/events/1234")
+      client.update_event_request(event: event, mailbox: nil).path
+        .should eq("/v1.0/me/calendar/events/1234")
+      client.delete_event_request(id: "1234", mailbox: nil).path
+        .should eq("/v1.0/me/calendar/events/1234")
+      client.decline_event_request(id: "1234", mailbox: nil).path
+        .should eq("/v1.0/me/calendar/events/1234/decline")
+      client.cancel_event_request(id: "1234", mailbox: nil).path
+        .should eq("/v1.0/me/calendar/events/1234/cancel")
+      client.accept_event_request(id: "1234", mailbox: nil).path
+        .should eq("/v1.0/me/calendar/events/1234/accept")
+    end
+
+    it "uses /me calendars when the mailbox is nil and a calendar id is given" do
+      client = Office365::Client.new("a_token")
+      period_start = Time.utc(2020, 1, 1, 0, 0)
+      period_end = Time.utc(2020, 6, 1, 0, 0)
+      event = SpecHelper.mock_event
+      event.id = "1234"
+
+      client.list_events_request(mailbox: nil, calendar_id: "cal-123", period_start: period_start, period_end: period_end).resource
+        .should start_with("/v1.0/me/calendars/cal-123/calendarView?")
+      client.create_event_request(**SpecHelper.mock_event_data.merge({mailbox: nil, calendar_id: "cal-123"})).path
+        .should eq("/v1.0/me/calendars/cal-123/events")
+      client.get_event_request(id: "1234", mailbox: nil, calendar_id: "cal-123").path
+        .should eq("/v1.0/me/calendars/cal-123/events/1234")
+      client.update_event_request(event: event, mailbox: nil, calendar_id: "cal-123").path
+        .should eq("/v1.0/me/calendars/cal-123/events/1234")
+      client.delete_event_request(id: "1234", mailbox: nil, calendar_id: "cal-123").path
+        .should eq("/v1.0/me/calendars/cal-123/events/1234")
+      client.decline_event_request(id: "1234", mailbox: nil, calendar_id: "cal-123").path
+        .should eq("/v1.0/me/calendars/cal-123/events/1234/decline")
+      client.cancel_event_request(id: "1234", mailbox: nil, calendar_id: "cal-123").path
+        .should eq("/v1.0/me/calendars/cal-123/events/1234/cancel")
+      client.accept_event_request(id: "1234", mailbox: nil, calendar_id: "cal-123").path
+        .should eq("/v1.0/me/calendars/cal-123/events/1234/accept")
+    end
+
+    it "still uses /users when a calendar email overrides a nil mailbox" do
+      client = Office365::Client.new("a_token")
+      period_start = Time.utc(2020, 1, 1, 0, 0)
+      period_end = Time.utc(2020, 6, 1, 0, 0)
+
+      path = client.list_events_request(mailbox: nil, calendar_id: "room@example.com", period_start: period_start, period_end: period_end).resource
+      path.should start_with("/v1.0/users/room%40example.com/calendar/calendarView?")
+    end
+  end
 end
