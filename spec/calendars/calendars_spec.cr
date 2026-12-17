@@ -81,6 +81,23 @@ describe Office365::Calendars do
       typeof(availability).should eq(Array(Office365::AvailabilitySchedule))
       availability.first.calendar.should eq("foo@bar.com")
     end
+
+    it "uses /me when the mailbox is nil" do
+      WebMock.stub(:post, "https://graph.microsoft.com/v1.0/me/calendar/getSchedule")
+        .to_return(SpecHelper.mock_availability.to_json)
+
+      client = Office365::Client.new("a_token")
+      starts_at = Time.utc(2020, 1, 1, 10)
+      ends_at = starts_at + 1.hour
+
+      client.get_availability_request(nil, ["foo@bar.com"], starts_at, ends_at).path
+        .should eq("/v1.0/me/calendar/getSchedule")
+      client.get_availability_request("foo@bar.com", ["foo@bar.com"], starts_at, ends_at).path
+        .should eq("/v1.0/users/foo%40bar.com/calendar/getSchedule")
+
+      availability = client.get_availability(mailbox: nil, mailboxes: ["foo@bar.com"], starts_at: starts_at, ends_at: ends_at)
+      availability.first.calendar.should eq("foo@bar.com")
+    end
   end
 
   describe "#list_calendar_permissions" do
