@@ -4,7 +4,7 @@ module Office365::Groups
     if filter.presence
       filter_param = filter
     elsif q.presence
-      filter_param = "startswith(displayName, '#{q}')"
+      filter_param = "startswith(displayName, #{OData.string(q)})"
     end
 
     query_params = URI::Params.new({

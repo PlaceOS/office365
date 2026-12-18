@@ -270,10 +270,10 @@ module Office365::Events
       str << end_period.not_nil!.to_utc.to_s("%FT%T-00:00")
       if filter.presence
         str << "&"
-        str << URI::Params.parse("$filter=#{filter}")
+        str << URI::Params{"$filter" => filter.to_s}
       elsif ical_uid.presence
         str << "&"
-        str << URI::Params.parse("$filter=iCalUId eq '#{ical_uid}'")
+        str << URI::Params{"$filter" => "iCalUId eq #{OData.string(ical_uid)}"}
       end
       if top
         str << "&$top="

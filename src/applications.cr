@@ -14,7 +14,7 @@ module Office365::Applications
   def get_application(app_id : String, filter : String? = nil) : Application
     params = URI::Params.new
     params["$select"] = filter.to_s if filter
-    path = "/v1.0/applications(appId='#{app_id}')"
+    path = "/v1.0/applications(appId=#{OData.string(app_id)})"
     response = graph_request(graph_http_request(request_method: "GET", path: path, query: params))
     if response.success?
       Application.from_json(response.body)
@@ -34,19 +34,19 @@ module Office365::Applications
   end
 
   def delete_application(app_id : String) : Nil
-    path = "/v1.0/applications(appId='#{app_id}')"
+    path = "/v1.0/applications(appId=#{OData.string(app_id)})"
     response = graph_request(graph_http_request(request_method: "DELETE", path: path))
     raise "error deleting application #{response.status} (#{response.status_code}\n#{response.body}" unless response.success?
   end
 
   def update_application(app_id : String, body : String) : Nil
-    path = "/v1.0/applications(appId='#{app_id}')"
+    path = "/v1.0/applications(appId=#{OData.string(app_id)})"
     response = graph_request(graph_http_request(request_method: "PATCH", path: path, data: body))
     raise "error patching application #{response.status} (#{response.status_code}\n#{response.body}" unless response.status_code == 204
   end
 
   def application_add_pwd(app_id : String, display_name : String, start_date_time : Time? = nil, end_date_time : Time? = nil)
-    path = "/v1.0/applications(appId='#{app_id}')/addPassword"
+    path = "/v1.0/applications(appId=#{OData.string(app_id)})/addPassword"
     creds = AppPasswordCredential.new(display_name, start_date_time, end_date_time)
     body = {"passwordCredential": creds}
     request = graph_http_request(request_method: "POST", path: path, data: body.to_json)
@@ -72,7 +72,7 @@ module Office365::Applications
 
   def application_get_sp(app_id : String) : String
     params = URI::Params.new
-    params["$filter"] = "appId eq '#{app_id}'"
+    params["$filter"] = "appId eq #{OData.string(app_id)}"
     path = "/v1.0/servicePrincipals"
     response = graph_request(graph_http_request(request_method: "GET", path: path, query: params))
     if response.success?

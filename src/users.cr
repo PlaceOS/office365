@@ -31,7 +31,7 @@ module Office365::Users
   def get_user_by_mail_request(email : String, additional_fields : Array(String)? = nil, **opts)
     query_params = URI::Params.new({
       "$select" => build_select_param(additional_fields),
-      "$filter" => "(mail eq '#{email}') or (userPrincipalName eq '#{email}')",
+      "$filter" => "(mail eq #{OData.string(email)}) or (userPrincipalName eq #{OData.string(email)})",
     }.compact.transform_values { |val| [val] })
 
     graph_http_request(request_method: "GET", path: "#{USERS_BASE}", query: query_params)
@@ -68,7 +68,8 @@ module Office365::Users
       filter_params = [] of String
 
       queries.each do |query|
-        filter_params << "(startswith(displayName,'#{query}') or startswith(givenName,'#{query}') or startswith(surname,'#{query}') or startswith(mail,'#{query}'))"
+        term = OData.string(query)
+        filter_params << "(startswith(displayName,#{term}) or startswith(givenName,#{term}) or startswith(surname,#{term}) or startswith(mail,#{term}))"
       end
 
       filter_param = "(accountEnabled eq true) and #{filter_params.join(" and ")}"

@@ -29,9 +29,9 @@ module Office365::Calendars
     end
 
     if match
-      query_params["$filter"] = "name eq '#{match.gsub("'", "''")}'"
+      query_params["$filter"] = "name eq #{OData.string(match)}"
     elsif search
-      query_params["$filter"] = "startswith(name,'#{search.gsub("'", "''")}')"
+      query_params["$filter"] = "startswith(name,#{OData.string(search)})"
     end
 
     case {mailbox, calendar_group_id}
